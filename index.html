@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bibliotheca — Library Management System</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <i class="fa-solid fa-book-open-reader"></i>
+        <span class="logo-text">Bibliotheca</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ul>
+        <li><a href="#" class="nav-link active" data-section="dashboard"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span></a></li>
+        <li><a href="#" class="nav-link" data-section="books"><i class="fa-solid fa-books"></i><span>Books</span></a></li>
+        <li><a href="#" class="nav-link" data-section="users"><i class="fa-solid fa-users"></i><span>Members</span></a></li>
+        <li><a href="#" class="nav-link" data-section="issue"><i class="fa-solid fa-hand-holding-heart"></i><span>Issue Book</span></a></li>
+        <li><a href="#" class="nav-link" data-section="returns"><i class="fa-solid fa-rotate-left"></i><span>Returns</span></a></li>
+        <li><a href="#" class="nav-link" data-section="transactions"><i class="fa-solid fa-receipt"></i><span>Transactions</span></a></li>
+        <li><a href="#" class="nav-link" data-section="overdue"><i class="fa-solid fa-triangle-exclamation"></i><span>Overdue</span></a></li>
+      </ul>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+        <i class="fa-solid fa-moon" id="themeIcon"></i>
+        <span>Dark Mode</span>
+      </button>
+      <button class="export-btn" id="exportBtn" title="Export Data">
+        <i class="fa-solid fa-file-export"></i>
+        <span>Export JSON</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content" id="mainContent">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fa-solid fa-bars"></i></button>
+        <div class="breadcrumb" id="breadcrumb">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-global">
+          <i class="fa-solid fa-search"></i>
+          <input type="text" id="globalSearch" placeholder="Quick search..."/>
+        </div>
+        <div class="notification-bell" id="notificationBell">
+          <i class="fa-solid fa-bell"></i>
+          <span class="notif-badge" id="notifBadge">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- NOTIFICATION PANEL -->
+    <div class="notif-panel" id="notifPanel">
+      <div class="notif-panel-header"><h4>Overdue Alerts</h4><button id="closeNotif"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="notif-list" id="notifList"></div>
+    </div>
+
+    <!-- ===== DASHBOARD SECTION ===== -->
+    <section class="section active" id="section-dashboard">
+      <div class="section-header">
+        <h1 class="section-title">Dashboard</h1>
+        <p class="section-subtitle">Welcome back — here's your library at a glance</p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card" data-color="blue">
+          <div class="stat-icon"><i class="fa-solid fa-books"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Total Books</span>
+            <span class="stat-value" id="statTotalBooks">0</span>
+          </div>
+        </div>
+        <div class="stat-card" data-color="amber">
+          <div class="stat-icon"><i class="fa-solid fa-hand-holding-heart"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Issued Books</span>
+            <span class="stat-value" id="statIssuedBooks">0</span>
+          </div>
+        </div>
+        <div class="stat-card" data-color="green">
+          <div class="stat-icon"><i class="fa-solid fa-rotate-left"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Returned Today</span>
+            <span class="stat-value" id="statReturnedToday">0</span>
+          </div>
+        </div>
+        <div class="stat-card" data-color="purple">
+          <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Active Members</span>
+            <span class="stat-value" id="statActiveUsers">0</span>
+          </div>
+        </div>
+        <div class="stat-card" data-color="red">
+          <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Overdue Books</span>
+            <span class="stat-value" id="statOverdue">0</span>
+          </div>
+        </div>
+        <div class="stat-card" data-color="teal">
+          <div class="stat-icon"><i class="fa-solid fa-layer-group"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Available Copies</span>
+            <span class="stat-value" id="statAvailable">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-bottom">
+        <div class="recent-activity">
+          <h3>Recent Transactions</h3>
+          <div class="activity-list" id="recentActivity"></div>
+        </div>
+        <div class="category-breakdown">
+          <h3>Books by Category</h3>
+          <div class="category-list" id="categoryList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== BOOKS SECTION ===== -->
+    <section class="section" id="section-books">
+      <div class="section-header">
+        <h1 class="section-title">Book Catalogue</h1>
+        <button class="btn btn-primary" id="addBookBtn"><i class="fa-solid fa-plus"></i> Add Book</button>
+      </div>
+
+      <div class="filters-bar">
+        <div class="search-box">
+          <i class="fa-solid fa-search"></i>
+          <input type="text" id="bookSearch" placeholder="Search by title, author, ISBN..."/>
+        </div>
+        <select id="bookCategoryFilter" class="filter-select">
+          <option value="">All Categories</option>
+        </select>
+        <select id="bookStatusFilter" class="filter-select">
+          <option value="">All Status</option>
+          <option value="available">Available</option>
+          <option value="unavailable">Unavailable</option>
+        </select>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="data-table" id="booksTable">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Author</th>
+              <th>ISBN</th>
+              <th>Category</th>
+              <th>Qty</th>
+              <th>Available</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="booksTableBody"></tbody>
+        </table>
+        <div class="empty-state" id="booksEmpty" style="display:none">
+          <i class="fa-solid fa-books"></i>
+          <p>No books found. Add your first book!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== USERS SECTION ===== -->
+    <section class="section" id="section-users">
+      <div class="section-header">
+        <h1 class="section-title">Members</h1>
+        <button class="btn btn-primary" id="addUserBtn"><i class="fa-solid fa-user-plus"></i> Add Member</button>
+      </div>
+
+      <div class="filters-bar">
+        <div class="search-box">
+          <i class="fa-solid fa-search"></i>
+          <input type="text" id="userSearch" placeholder="Search members..."/>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="data-table" id="usersTable">
+          <thead>
+            <tr>
+              <th>Member ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Books Borrowed</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+        <div class="empty-state" id="usersEmpty" style="display:none">
+          <i class="fa-solid fa-users"></i>
+          <p>No members yet. Add your first member!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ISSUE BOOK SECTION ===== -->
+    <section class="section" id="section-issue">
+      <div class="section-header">
+        <h1 class="section-title">Issue Book</h1>
+        <p class="section-subtitle">Lend a book to a member</p>
+      </div>
+
+      <div class="form-card">
+        <form id="issueForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Select Member <span class="required">*</span></label>
+              <select id="issueUser" required>
+                <option value="">-- Choose Member --</option>
+              </select>
+              <span class="error-msg" id="errIssueUser"></span>
+            </div>
+            <div class="form-group">
+              <label>Select Book <span class="required">*</span></label>
+              <select id="issueBook" required>
+                <option value="">-- Choose Book --</option>
+              </select>
+              <span class="error-msg" id="errIssueBook"></span>
+            </div>
+            <div class="form-group">
+              <label>Issue Date <span class="required">*</span></label>
+              <input type="date" id="issueDate" required/>
+              <span class="error-msg" id="errIssueDate"></span>
+            </div>
+            <div class="form-group">
+              <label>Due Date <span class="required">*</span></label>
+              <input type="date" id="dueDate" required/>
+              <span class="error-msg" id="errDueDate"></span>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg"><i class="fa-solid fa-hand-holding-heart"></i> Issue Book</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="section-header" style="margin-top:2rem">
+        <h3>Currently Issued</h3>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Book</th>
+              <th>Issue Date</th>
+              <th>Due Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="currentIssuedBody"></tbody>
+        </table>
+        <div class="empty-state" id="issuedEmpty" style="display:none">
+          <i class="fa-solid fa-hand-holding-heart"></i>
+          <p>No books currently issued.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== RETURNS SECTION ===== -->
+    <section class="section" id="section-returns">
+      <div class="section-header">
+        <h1 class="section-title">Return Book</h1>
+        <p class="section-subtitle">Process a book return</p>
+      </div>
+
+      <div class="filters-bar">
+        <div class="search-box">
+          <i class="fa-solid fa-search"></i>
+          <input type="text" id="returnSearch" placeholder="Search issued books..."/>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Book</th>
+              <th>Issue Date</th>
+              <th>Due Date</th>
+              <th>Days Overdue</th>
+              <th>Fine (₹)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="returnTableBody"></tbody>
+        </table>
+        <div class="empty-state" id="returnEmpty" style="display:none">
+          <i class="fa-solid fa-rotate-left"></i>
+          <p>No books pending return.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TRANSACTIONS SECTION ===== -->
+    <section class="section" id="section-transactions">
+      <div class="section-header">
+        <h1 class="section-title">Transaction History</h1>
+        <button class="btn btn-secondary" id="exportCsvBtn"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+      </div>
+
+      <div class="filters-bar">
+        <div class="search-box">
+          <i class="fa-solid fa-search"></i>
+          <input type="text" id="txSearch" placeholder="Search transactions..."/>
+        </div>
+        <select id="txTypeFilter" class="filter-select">
+          <option value="">All Types</option>
+          <option value="issued">Issued</option>
+          <option value="returned">Returned</option>
+        </select>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tx ID</th>
+              <th>Type</th>
+              <th>Member</th>
+              <th>Book</th>
+              <th>Date</th>
+              <th>Due Date</th>
+              <th>Fine (₹)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="txTableBody"></tbody>
+        </table>
+        <div class="empty-state" id="txEmpty" style="display:none">
+          <i class="fa-solid fa-receipt"></i>
+          <p>No transactions recorded yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== OVERDUE SECTION ===== -->
+    <section class="section" id="section-overdue">
+      <div class="section-header">
+        <h1 class="section-title">Overdue Books</h1>
+        <p class="section-subtitle">Books past their due date — fine: ₹5/day</p>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Contact</th>
+              <th>Book</th>
+              <th>Due Date</th>
+              <th>Days Overdue</th>
+              <th>Fine (₹)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="overdueTableBody"></tbody>
+        </table>
+        <div class="empty-state" id="overdueEmpty" style="display:none">
+          <i class="fa-solid fa-circle-check" style="color:var(--green)"></i>
+          <p>No overdue books! Great job.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== MODALS ===== -->
+
+  <!-- Add/Edit Book Modal -->
+  <div class="modal-overlay" id="bookModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="bookModalTitle">Add Book</h2>
+        <button class="modal-close" data-modal="bookModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="bookForm" novalidate>
+          <input type="hidden" id="bookId"/>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Title <span class="required">*</span></label>
+              <input type="text" id="bookTitle" placeholder="e.g. The Great Gatsby" required/>
+              <span class="error-msg" id="errBookTitle"></span>
+            </div>
+            <div class="form-group">
+              <label>Author <span class="required">*</span></label>
+              <input type="text" id="bookAuthor" placeholder="e.g. F. Scott Fitzgerald" required/>
+              <span class="error-msg" id="errBookAuthor"></span>
+            </div>
+            <div class="form-group">
+              <label>ISBN <span class="required">*</span></label>
+              <input type="text" id="bookISBN" placeholder="e.g. 978-3-16-148410-0" required/>
+              <span class="error-msg" id="errBookISBN"></span>
+            </div>
+            <div class="form-group">
+              <label>Category <span class="required">*</span></label>
+              <select id="bookCategory" required>
+                <option value="">-- Select --</option>
+                <option>Fiction</option>
+                <option>Non-Fiction</option>
+                <option>Science</option>
+                <option>Technology</option>
+                <option>History</option>
+                <option>Biography</option>
+                <option>Self-Help</option>
+                <option>Philosophy</option>
+                <option>Children</option>
+                <option>Other</option>
+              </select>
+              <span class="error-msg" id="errBookCategory"></span>
+            </div>
+            <div class="form-group">
+              <label>Quantity <span class="required">*</span></label>
+              <input type="number" id="bookQty" min="1" placeholder="e.g. 5" required/>
+              <span class="error-msg" id="errBookQty"></span>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" data-modal="bookModal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="bookSubmitBtn">Add Book</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit User Modal -->
+  <div class="modal-overlay" id="userModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="userModalTitle">Add Member</h2>
+        <button class="modal-close" data-modal="userModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="userForm" novalidate>
+          <input type="hidden" id="userId"/>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label>Full Name <span class="required">*</span></label>
+              <input type="text" id="userName" placeholder="e.g. Priya Sharma" required/>
+              <span class="error-msg" id="errUserName"></span>
+            </div>
+            <div class="form-group">
+              <label>Email <span class="required">*</span></label>
+              <input type="email" id="userEmail" placeholder="priya@example.com" required/>
+              <span class="error-msg" id="errUserEmail"></span>
+            </div>
+            <div class="form-group">
+              <label>Phone <span class="required">*</span></label>
+              <input type="tel" id="userPhone" placeholder="9876543210" required/>
+              <span class="error-msg" id="errUserPhone"></span>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" data-modal="userModal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="userSubmitBtn">Add Member</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- User History Modal -->
+  <div class="modal-overlay" id="historyModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="historyModalTitle">Borrowing History</h2>
+        <button class="modal-close" data-modal="historyModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr><th>Book</th><th>Issued</th><th>Due</th><th>Returned</th><th>Fine</th><th>Status</th></tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>Confirm Delete</h2>
+        <button class="modal-close" data-modal="confirmModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMsg">Are you sure you want to delete this item?</p>
+        <div class="form-actions">
+          <button class="btn btn-secondary" data-modal="confirmModal">Cancel</button>
+          <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Overlay for mobile sidebar -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
